@@ -1,34 +1,26 @@
-import express from "express";
-import cors from "cors";        // ✅ removed duplicate import
-import helmet from "helmet";
+import db  from './config/db.js';
+import express from 'express';
+import authRoutes from './routes/auth.Routes.js';
+import { errorHandler } from './middleware/errorHandler.Middleware.js';
 import dotenv from 'dotenv';
-import connectDB from "./server/config/db.js";
-import authRoutes from "./server/routes/auth.Routes.js";
-import { errorHandler } from "./server/middleware/errorHandler.Middleware.js";
 
 dotenv.config();
-connectDB();
 
-const app = express();  // ✅ must be declared BEFORE any app.use()
+const app = express();
 
-// Middleware — order matters
-app.use(helmet());
-app.use(cors({
-    origin: "http://localhost:3000",
-    credentials: true,           // ✅ fixed typo: was "withentials"
-    methods: ["GET", "POST", "PUT", "DELETE"],
-}));
-
+// Middleware
 app.use(express.json());
 
 // Routes
-app.use("/api", authRoutes);
+app.use('/api/auth', authRoutes);
 
-// Error handler must come LAST
+// Error Handler
 app.use(errorHandler);
 
-app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
-});                              // ✅ closed the missing }); 
-
 const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
+
+connectDB();
